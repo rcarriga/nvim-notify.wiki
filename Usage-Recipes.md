@@ -71,9 +71,7 @@ local function update_spinner(client_id, token)
     })
 
     client_notifs[client_id][token] = {
-
       notification = new_notif,
-
       spinner = new_spinner,
     }
 
@@ -109,20 +107,14 @@ vim.lsp.handlers["$/progress"] = function(_, result, ctx)
     local message = format_message(val.message, val.percentage)
 
     local notification = vim.notify(message, "info", {
-
       title = format_title(val.title, vim.lsp.get_client_by_id(client_id)),
-
       icon = spinner_frames[1],
-
       timeout = false,
-
       hidden = false,
     })
 
     client_notifs[client_id][result.token] = {
-
       notification = notification,
-
       spinner = 1,
     }
 
@@ -134,9 +126,7 @@ vim.lsp.handlers["$/progress"] = function(_, result, ctx)
     })
 
     client_notifs[client_id][result.token] = {
-
       notification = new_notif,
-
       spinner = notif_data.spinner,
     }
   elseif val.kind == "end" and notif_data then
@@ -148,7 +138,6 @@ vim.lsp.handlers["$/progress"] = function(_, result, ctx)
       })
 
     client_notifs[client_id][result.token] = {
-
       notification = new_notif,
     }
   end
