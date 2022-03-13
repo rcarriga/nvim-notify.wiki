@@ -2,53 +2,36 @@ Examples of use cases for nvim-notify
 
 ## Output of Command
 
-Uses libuv (vim.loop) to run asynchronously
+Uses `jobstart` to run asynchronously.
 
 ```lua 
-local function notify_output(command)
-  local stdin = vim.loop.new_pipe()
-  local stdout = vim.loop.new_pipe()
-  local stderr = vim.loop.new_pipe()
+local function notify_output(command, opts)
   local output = ""
-  local error_output = ""
-  local notify = function (msg, level)
-    vim.notify(msg, level, { title = table.concat(command, " ") })
+  local notification
+  local notify = function(msg, level)
+    local notify_opts = vim.tbl_extend(
+      "keep",
+      opts or {},
+      { title = table.concat(command, " "), replace = notification }
+    )
+    notification = vim.notify(msg, level, notify_opts)
   end
-  vim.loop.spawn(command[1], {
-    stdio = { stdin, stdout, stderr },
-    detached = true,
-    args = #command > 1 and vim.list_slice(command, 2, #command) or nil,
-  }, function(code, _)
-    stdin:close()
-    stdout:close()
-    stderr:close()
-    if #output > 0 then
-      notify(output)
-    end
-    if #error_output > 0 then
-      notify(error_output, "error")
-    end
-    if #output == 0 and #error_output == 0 then
-      notify("No output of command, exit code: "..code, "warn")
-    end
-  end)
-  stdout:read_start(function(err, data)
-    if err then
-      error_output = error_output .. (err or data)
-      return
-    end
-    if data then
-      output = output .. data
-    end
-  end)
-  stderr:read_start(function(err, data)
-    if err or data then
-      error_output = error_output .. (err or data)
-    end
-  end)
+  local on_data = function(_, data)
+    output = output .. table.concat(data, "\n")
+    notify(output, "info")
+  end
+  vim.fn.jobstart(command, {
+    on_stdout = on_data,
+    on_stderr = on_data,
+    on_exit = function(_, code)
+      if #output == 0 then
+        notify("No output of command, exit code: " .. code, "warn")
+      end
+    end,
+  })
 end
 
-notify_output({"echo", "hello world"})
+notify_output({ "echo", "hello world" })
 ```
 
 ## LSP Status Updates
