@@ -53,7 +53,7 @@ local function update_spinner(client_id, token)
     local new_spinner = (notif_data.spinner + 1) % #spinner_frames
 
     local new_notif = vim.notify(nil, nil, {
-      hidden = true,
+      hide_from_history = true,
       icon = spinner_frames[new_spinner],
       replace = notif_data.notification,
     })
@@ -98,7 +98,7 @@ vim.lsp.handlers["$/progress"] = function(_, result, ctx)
       title = format_title(val.title, vim.lsp.get_client_by_id(client_id)),
       icon = spinner_frames[1],
       timeout = false,
-      hidden = false,
+      hide_from_history = false,
     })
 
     client_notifs[client_id][result.token] = {
