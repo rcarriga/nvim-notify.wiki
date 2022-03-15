@@ -110,7 +110,7 @@ vim.lsp.handlers["$/progress"] = function(_, result, ctx)
   elseif val.kind == "report" and notif_data then
     local new_notif = vim.notify(format_message(val.message, val.percentage), "info", {
       replace = notif_data.notification,
-      hidden = false,
+      hide_from_history = false,
     })
 
     client_notifs[client_id][result.token] = {
