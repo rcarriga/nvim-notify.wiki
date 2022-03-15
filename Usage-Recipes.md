@@ -1,5 +1,10 @@
 Examples of use cases for nvim-notify
 
+These examples assume that you have set nvim-notify as your vim.notify handler
+```lua
+vim.notify = require("notify")
+```
+
 ## Output of Command
 
 Uses `jobstart` to run asynchronously.
