@@ -158,7 +158,7 @@ dap.listeners.before['event_progressStart']['progress-notifications'] = function
    title = format_title(body.title, session.config.type),
    icon = spinner_frames[1],
    timeout = false,
-   hide_form_history = false,
+   hide_from_history = false,
  })
 
  notif_data.notification.spinner = 1,
@@ -169,7 +169,7 @@ dap.listeners.before['event_progressUpdate']['progress-notifications'] = functio
  local notif_data = get_notif_data("dap", body.progressId)
  notif_data.notification = vim.notify(format_message(body.message, body.percentage), "info", {
    replace = notif_data.notification,
-   hide_form_history = false,
+   hide_from_history = false,
  })
 end
 
