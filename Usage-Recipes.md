@@ -238,44 +238,42 @@ function reset_coc_diag_record(window)
 end
 EOF
 
-function! s:DiagnosticNotify() abort
-  let b:info = get(b:, 'coc_diagnostic_info', {})
-  if empty(b:info) | return '' | endif
-  let b:msgs = []
-  let b:level = 'info'
-   if get(b:info, 'warning', 0)
-    let b:level = 'warn'
+n! s:DiagnosticNotify() abort
+  let l:info = get(b:, 'coc_diagnostic_info', {})
+  if empty(l:info) | return '' | endif
+  let l:msgs = []
+  let l:level = 'info'
+   if get(l:info, 'warning', 0)
+    let l:level = 'warn'
   endif
-  if get(b:info, 'error', 0)
-    let b:level = 'error'
+  if get(l:info, 'error', 0)
+    let l:level = 'error'
   endif
  
-  if get(b:info, 'error', 0)
-    call add(b:msgs, ' Errors: ' . b:info['error'])
+  if get(l:info, 'error', 0)
+    call add(l:msgs, ' Errors: ' . l:info['error'])
   endif
-  if get(b:info, 'warning', 0)
-    call add(b:msgs, ' Warnings: ' . b:info['warning'])
+  if get(l:info, 'warning', 0)
+    call add(l:msgs, ' Warnings: ' . l:info['warning'])
   endif
-  if get(b:info, 'information', 0)
-    call add(b:msgs, ' Infos: ' . b:info['information'])
+  if get(l:info, 'information', 0)
+    call add(l:msgs, ' Infos: ' . l:info['information'])
   endif
-  if get(b:info, 'hint', 0)
-    call add(b:msgs, ' Hints: ' . b:info['hint'])
+  if get(l:info, 'hint', 0)
+    call add(l:msgs, ' Hints: ' . l:info['hint'])
   endif
-  let b:msg = join(b:msgs, "\n")
-  if empty(b:msg) | let b:msg = ' All OK' | endif
+  let l:msg = join(l:msgs, "\n")
+  if empty(l:msg) | let l:msg = ' All OK' | endif
 lua << EOF
   coc_diag_notify(vim.api.nvim_buf_get_var(0, "msg"), vim.api.nvim_buf_get_var(0, "level"))
 EOF
 endfunction
 
 function! s:StatusNotify() abort
-  let b:status = get(g:, 'coc_status', '')
-  let b:level = 'info'
-  if empty(b:status) | return '' | endif
-lua << EOF
-  coc_status_notify(vim.api.nvim_buf_get_var(0, "status"), vim.api.nvim_buf_get_var(0, "level"))
-EOF
+  let l:status = get(g:, 'coc_status', '')
+  let l:level = 'info'
+  if empty(l:status) | return '' | endif
+  call v:lua.coc_status_notify(l:status, l:level)
 endfunction
 
 
