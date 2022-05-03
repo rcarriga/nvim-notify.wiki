@@ -264,9 +264,7 @@ n! s:DiagnosticNotify() abort
   endif
   let l:msg = join(l:msgs, "\n")
   if empty(l:msg) | let l:msg = ' All OK' | endif
-lua << EOF
-  coc_diag_notify(vim.api.nvim_buf_get_var(0, "msg"), vim.api.nvim_buf_get_var(0, "level"))
-EOF
+  call v:lua.coc_diag_notify(l:msg, l:level)
 endfunction
 
 function! s:StatusNotify() abort
