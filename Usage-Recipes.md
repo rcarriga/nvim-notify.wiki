@@ -197,3 +197,90 @@ dap.listeners.before['event_progressEnd']['progress-notifications'] = function(s
  notif_data.spinner = nil
 end
 ```
+
+### coc.nvim integration
+
+<img width="948" alt="coc" src="https://user-images.githubusercontent.com/18579817/166508592-cc96612f-ca40-409d-9615-7880c790f5ad.png">
+
+Add the following snippet to your `init.vim`, after `notify` extension is loaded and `vim.notify` is pointing to `require("notify")`.
+
+```vim
+lua << EOF
+
+local coc_status_record = {}
+
+function coc_status_notify(msg, level)
+  local notify_opts = { title = "LSP Status", timeout = 500, hide_from_history = true, on_close = reset_coc_status_record }
+  -- if coc_status_record is not {} then add it to notify_opts to key called "replace"
+  if coc_status_record ~= {} then
+    notify_opts["replace"] = coc_status_record.id
+  end
+  coc_status_record = vim.notify(msg, level, notify_opts)
+end
+
+function reset_coc_status_record(window)
+  coc_status_record = {}
+end
+
+local coc_diag_record = {}
+
+function coc_diag_notify(msg, level)
+  local notify_opts = { title = "LSP Diagnostics", timeout = 500, on_close = reset_coc_diag_record }
+  -- if coc_diag_record is not {} then add it to notify_opts to key called "replace"
+  if coc_diag_record ~= {} then
+    notify_opts["replace"] = coc_diag_record.id
+  end
+  coc_diag_record = vim.notify(msg, level, notify_opts)
+end
+
+function reset_coc_diag_record(window)
+  coc_diag_record = {}
+end
+EOF
+
+function! s:DiagnosticNotify() abort
+  let b:info = get(b:, 'coc_diagnostic_info', {})
+  if empty(b:info) | return '' | endif
+  let b:msgs = []
+  let b:level = 'info'
+   if get(b:info, 'warning', 0)
+    let b:level = 'warn'
+  endif
+  if get(b:info, 'error', 0)
+    let b:level = 'error'
+  endif
+ 
+  if get(b:info, 'error', 0)
+    call add(b:msgs, ' Errors: ' . b:info['error'])
+  endif
+  if get(b:info, 'warning', 0)
+    call add(b:msgs, ' Warnings: ' . b:info['warning'])
+  endif
+  if get(b:info, 'information', 0)
+    call add(b:msgs, ' Infos: ' . b:info['information'])
+  endif
+  if get(b:info, 'hint', 0)
+    call add(b:msgs, ' Hints: ' . b:info['hint'])
+  endif
+  let b:msg = join(b:msgs, "\n")
+  if empty(b:msg) | let b:msg = ' All OK' | endif
+lua << EOF
+  coc_diag_notify(vim.api.nvim_buf_get_var(0, "msg"), vim.api.nvim_buf_get_var(0, "level"))
+EOF
+endfunction
+
+function! s:StatusNotify() abort
+  let b:status = get(g:, 'coc_status', '')
+  let b:level = 'info'
+  if empty(b:status) | return '' | endif
+lua << EOF
+  coc_status_notify(vim.api.nvim_buf_get_var(0, "status"), vim.api.nvim_buf_get_var(0, "level"))
+EOF
+endfunction
+
+
+" notifications
+autocmd User CocNvimInit execute "lua vim.notify('Initialized coc.nvim for LSP support', 'info', { title = 'LSP Status' })"
+autocmd User CocDiagnosticChange call s:DiagnosticNotify()
+autocmd User CocStatusChange call s:StatusNotify()
+```
