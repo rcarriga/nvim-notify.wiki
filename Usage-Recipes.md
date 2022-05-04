@@ -324,7 +324,7 @@ function! coc#util#echo_lines(lines)
 endfunction
 ```
 
-Next, manually source this file after coc.nvim has initialized. E.g. modify your `s:InitCoc` function from previous example/section to --
+Next, manually source this file after coc.nvim has initialized. You can modify `s:InitCoc` function from the previous example/section and add the function `coc_notify` --
 
 ```vim
 function! s:InitCoc() abort
@@ -332,6 +332,11 @@ function! s:InitCoc() abort
   runtime! autoload/coc/util.vim
   execute "lua vim.notify('Initialized coc.nvim for LSP support', 'info', { title = 'LSP Status' })"
 endfunction
+
+function coc_notify(msg, level)
+  local notify_opts = { title = "LSP Message", timeout = 500 }
+  vim.notify(msg, level, notify_opts)
+end
 ```
 
 
