@@ -274,9 +274,64 @@ function! s:StatusNotify() abort
   call v:lua.coc_status_notify(l:status, l:level)
 endfunction
 
+function! s:InitCoc() abort
+  execute "lua vim.notify('Initialized coc.nvim for LSP support', 'info', { title = 'LSP Status' })"
+endfunction
 
 " notifications
-autocmd User CocNvimInit execute "lua vim.notify('Initialized coc.nvim for LSP support', 'info', { title = 'LSP Status' })"
+autocmd User CocNvimInit call s:InitCoc()
 autocmd User CocDiagnosticChange call s:DiagnosticNotify()
 autocmd User CocStatusChange call s:StatusNotify()
 ```
+
+### coc.nvim integration - intercepting messages
+
+`coc.nvim` uses echo* commands to write variety of messages. In order to intercept those, monkey patching it by utilizing vim's `after` directory (see `:help after-directory`) is one approach. 
+
+First, create `coc/util.vim` file in the `autoload` after-directory in your vim's runtime path (e.g. `~/.vim/after/autoload`). For instance, place the following content in the file `~/.vim/after/autoload/coc/util.vim` --
+
+```vim
+scriptencoding utf-8
+
+if has("nvim")
+  " overwrite coc#util#echo_messages function to use notify
+  function! coc#util#echo_messages(hl, msgs)
+    if a:hl !~# 'Error' && (mode() !~# '\v^(i|n)$')
+      return
+    endif
+    let msgs = filter(copy(a:msgs), '!empty(v:val)')
+    if empty(msgs)
+      return
+    endif
+    " map a:hl highlight groups to notify levels
+    " if hl matches Error then level is error
+    " if hl matches Warning then level is warn
+    " otherwise level is info
+    let level = 'info'
+    if a:hl =~# 'Error'
+      let level = 'error'
+    elseif a:hl =~# 'Warning'
+      let level = 'warn'
+    endif
+    let msg = join(msgs, '\n')
+    call v:lua.coc_notify(msg, level)
+  endfunction
+endif
+
+function! coc#util#echo_lines(lines)
+  let msg = join(a:lines, "\n")
+  call v:lua.coc_notify(msg, 'info')
+endfunction
+```
+
+Next, manually source this file after coc.nvim has initialized. E.g. modify your `s:InitCoc` function from previous example/section to --
+
+```vim
+function! s:InitCoc() abort
+  " load overrides
+  runtime! autoload/coc/util.vim
+  execute "lua vim.notify('Initialized coc.nvim for LSP support', 'info', { title = 'LSP Status' })"
+endfunction
+```
+
+
