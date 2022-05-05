@@ -198,7 +198,7 @@ dap.listeners.before['event_progressEnd']['progress-notifications'] = function(s
 end
 ```
 
-### coc.nvim integration
+### coc.nvim integration - Status and Diagnostics
 
 <img width="948" alt="coc" src="https://user-images.githubusercontent.com/18579817/166508592-cc96612f-ca40-409d-9615-7880c790f5ad.png">
 
@@ -286,6 +286,8 @@ autocmd User CocStatusChange call s:StatusNotify()
 
 ### coc.nvim integration - intercepting messages
 
+<img width="573" alt="coc-messages" src="https://user-images.githubusercontent.com/18579817/166982575-e3c6bbc4-7cbc-474c-8ea7-77e17ed62c3e.png">
+
 `coc.nvim` uses echo* commands to write variety of messages. In order to intercept those, monkey patching it by utilizing vim's `after` directory (see `:help after-directory`) is one approach. 
 
 First, create `coc/util.vim` file in the `autoload` after-directory in your vim's runtime path (e.g. `~/.vim/after/autoload`). For instance, place the following content in the file `~/.vim/after/autoload/coc/util.vim` --
@@ -316,12 +318,14 @@ if has("nvim")
     let msg = join(msgs, '\n')
     call v:lua.coc_notify(msg, level)
   endfunction
+
+  function! coc#util#echo_lines(lines)
+    let msg = join(a:lines, "\n")
+    call v:lua.coc_notify(msg, 'info')
+  endfunction
 endif
 
-function! coc#util#echo_lines(lines)
-  let msg = join(a:lines, "\n")
-  call v:lua.coc_notify(msg, 'info')
-endfunction
+
 ```
 
 Next, manually source this file after coc.nvim has initialized. You can modify `s:InitCoc` function from the previous example/section and add the function `coc_notify` --
