@@ -238,7 +238,7 @@ function reset_coc_diag_record(window)
 end
 EOF
 
-n! s:DiagnosticNotify() abort
+function! s:DiagnosticNotify() abort
   let l:info = get(b:, 'coc_diagnostic_info', {})
   if empty(l:info) | return '' | endif
   let l:msgs = []
