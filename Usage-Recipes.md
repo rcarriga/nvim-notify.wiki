@@ -143,7 +143,7 @@ end
 ```
 
 ### Lsp messages
-```
+```lua
 -- table from lsp severity to vim severity.
 local severity = {
   "error",
