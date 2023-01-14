@@ -95,7 +95,7 @@ end
 
 ### LSP Status Updates
 
-To integrate with progress notifications provided through Neovim's LSP functionality, you can use
+To integrate with progress notifications provided through Neovim's LSP functionality, you can use [nvim-lsp-notify](https://github.com/mrded/nvim-lsp-notify) plugin, or do-it-yourself:
 
 ```lua
 -- LSP integration
